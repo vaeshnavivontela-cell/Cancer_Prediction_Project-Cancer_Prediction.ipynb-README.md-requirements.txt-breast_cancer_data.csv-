@@ -1,0 +1,103 @@
+# 🧬 Cancer Prediction using Machine Learning
+
+## 📘 Overview
+This project aims to predict whether a tumor is **malignant** or **benign** using the **Breast Cancer dataset** from Scikit-learn.  
+We apply machine learning techniques such as **Logistic Regression**, **Random Forest**, and **Support Vector Machines (SVM)** to build an accurate classifier.
+
+## 🧠 Objective
+To help medical practitioners make faster and more accurate cancer diagnoses with data-driven insights.
+
+## 📂 Dataset
+The dataset used is the `Breast Cancer Wisconsin (Diagnostic)` dataset, available directly in Scikit-learn.
+
+## ⚙️ Technologies Used
+- Python
+- Pandas, NumPy
+- Scikit-learn
+- Matplotlib, Seaborn
+- Jupyter Notebook
+
+## 🚀 How to Run
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/Cancer_Prediction_Project.git
+
+📊 Results
+Achieved ~97% accuracy using Random Forest Classifier.
+# 🧬 Cancer Prediction using Machine Learning
+PYTHON
+
+# Importing libraries
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# Load the dataset
+cancer = load_breast_cancer()
+df = pd.DataFrame(data=cancer.data, columns=cancer.feature_names)
+df['target'] = cancer.target
+
+# Display first few rows
+df.head()
+
+# Check dataset info
+df.info()
+
+# Basic statistics
+df.describe()
+
+# Count of target classes
+sns.countplot(x='target', data=df)
+plt.title("Distribution of Cancer Types (0 = Malignant, 1 = Benign)")
+plt.show()
+
+# Split data
+X = df.drop('target', axis=1)
+y = df['target']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Feature scaling
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Initialize models
+models = {
+    "Logistic Regression": LogisticRegression(),
+    "Random Forest": RandomForestClassifier(n_estimators=100, random_state=42),
+    "SVM": SVC(kernel='rbf', random_state=42)
+}
+
+# Train and evaluate models
+results = {}
+for name, model in models.items():
+    model.fit(X_train_scaled, y_train)
+    y_pred = model.predict(X_test_scaled)
+    acc = accuracy_score(y_test, y_pred)
+    results[name] = acc
+    print(f"\n🔹 {name} Accuracy: {acc:.4f}")
+    print(classification_report(y_test, y_pred))
+
+# Compare results
+result_df = pd.DataFrame(list(results.items()), columns=['Model', 'Accuracy'])
+sns.barplot(x='Model', y='Accuracy', data=result_df)
+plt.title("Model Comparison")
+plt.show()
+
+# Feature importance (Random Forest)
+rf = models['Random Forest']
+importances = pd.Series(rf.feature_importances_, index=cancer.feature_names)
+importances.nlargest(10).plot(kind='barh')
+plt.title("Top 10 Important Features (Random Forest)")
+plt.show()
+Visualized feature importance to understand key indicators of cancer.
+
